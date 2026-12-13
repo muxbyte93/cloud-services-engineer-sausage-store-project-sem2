@@ -3,7 +3,8 @@ global:
   vault:
    host: ip
    name: vault
-   vaultToken: someToken
+   existingSecret: sausage-vault-credentials
+   secretKey: token
 
 frontend:
   replicas: 1
@@ -78,7 +79,8 @@ backend:
             memory: "1Gi"
 
 
-backend-report:  
+backend-report:
+  existingSecret: sausage-report-credentials
   revisionHistoryLimit: 10
   replicas: 1
   strategy:
@@ -114,14 +116,14 @@ backend-report:
 
 infra:
   postgres:
+    existingSecret: sausage-postgres-credentials
     env:
       PGSQL_USERNAME: pguser
-      PGSQL_PASSWORD: pgpassword
       PGSQL_DB: sausage-store
     containerPort: 5432
   mongodb:
+    existingSecret: sausage-mongodb-credentials
     env:
       MONGO_INITDB_ROOT_USERNAME: reports
-      MONGO_INITDB_ROOT_PASSWORD: reportspassword
       MONGO_INITDB_DATABASE: sausage-store
     containerPort: 27017

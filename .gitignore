@@ -1,2 +1,8 @@
 .env
 docker-compose.yaml
+
+sausage-store-chart/values.local.yaml
+sausage-store-chart/values.secrets.yaml
+.env
+.env.*
+!.env.example

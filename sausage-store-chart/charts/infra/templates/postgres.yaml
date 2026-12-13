@@ -21,6 +21,12 @@ spec:
         envFrom:
           - configMapRef:
               name: postgres-conf
+        env:
+          - name: POSTGRES_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: {{ required "infra.postgres.existingSecret is required" .Values.postgres.existingSecret | quote }}
+                key: POSTGRES_PASSWORD
         ports:
         - containerPort: {{ .Values.postgres.containerPort }}
         resources:
@@ -62,5 +68,4 @@ metadata:
   name: postgres-conf
 data:
   POSTGRES_USER: {{ .Values.postgres.env.PGSQL_USERNAME }}
-  POSTGRES_PASSWORD: {{ .Values.postgres.env.PGSQL_PASSWORD }}
   POSTGRES_DB: {{ .Values.postgres.env.PGSQL_DB }}

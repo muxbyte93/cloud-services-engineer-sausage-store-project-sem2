@@ -11,7 +11,6 @@ env:
   NEXUS_HELM_REPO_PASSWORD: ${{ secrets.NEXUS_HELM_REPO_PASSWORD }}
   SAUSAGE_STORE_NAMESPACE: ${{ secrets.KUBE_NAMESPACE }}
   KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
-  VAULT_TOKEN: ${{ secrets.VAULT_TOKEN }}
   VAULT_HOST: ${{ secrets.VAULT_HOST }}
 
 jobs:
@@ -149,6 +148,10 @@ jobs:
 
         - name: Deploy to Cluster.
           run: |
+            # Fail before changing an existing release if the pre-created credentials are missing.
+            for secret in sausage-vault-credentials sausage-postgres-credentials sausage-mongodb-credentials sausage-report-credentials; do
+              kubectl --namespace "$SAUSAGE_STORE_NAMESPACE" get secret "$secret" -o name || exit 1
+            done
             helm upgrade --install sausage-store \
               chartmuseum/sausage-store \
               --version ${{ needs.add_helm_chart_to_nexus.outputs.chart_version }} \
@@ -157,5 +160,4 @@ jobs:
               --set-string frontend.image_tag="${{ needs.add_helm_chart_to_nexus.outputs.date }}-${{ github.sha }}" \
               --set-string backend-report.image_tag="${{ needs.add_helm_chart_to_nexus.outputs.date }}-${{ github.sha }}" \
               --set global.vault.name="vault" \
-              --set global.vault.host="${{ env.VAULT_HOST }}" \
-              --set global.vault.vaultToken="${{ env.VAULT_TOKEN }}"
+              --set global.vault.host="${{ env.VAULT_HOST }}"

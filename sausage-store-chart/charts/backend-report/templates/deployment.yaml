@@ -41,7 +41,7 @@ spec:
             - name: DB
               valueFrom:
                 secretKeyRef:
-                  name: {{ printf "%s-%s-secret" .Release.Name .Chart.Name }}
+                  name: {{ required "backend-report.existingSecret is required" .Values.existingSecret | quote }}
                   key: env
           resources: {{- toYaml .Values.resources | nindent 12 }}
           ports:
@@ -55,13 +55,6 @@ spec:
             items:
               - key: PORT
                 path: PORT
----
-apiVersion: v1
-kind: Secret
-metadata:
-  name: {{ printf "%s-%s-secret" .Release.Name .Chart.Name }}
-data:
-  env: bW9uZ29kYjovL3JlcG9ydHM6cmVwb3J0c3Bhc3N3b3JkQG1vbmdvZGI6MjcwMTcvc2F1c2FnZS1zdG9yZT9hdXRoU291cmNlPWFkbWlu
 ---
 apiVersion: v1
 kind: ConfigMap

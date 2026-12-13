@@ -21,6 +21,12 @@ spec:
         envFrom:
           - configMapRef:
               name: mongodb-conf
+        env:
+          - name: MONGO_INITDB_ROOT_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: {{ required "infra.mongodb.existingSecret is required" .Values.mongodb.existingSecret | quote }}
+                key: MONGO_INITDB_ROOT_PASSWORD
         ports:
         - containerPort: {{ .Values.mongodb.containerPort }}
         resources:
@@ -62,5 +68,4 @@ metadata:
   name: mongodb-conf
 data:
   MONGO_INITDB_ROOT_USERNAME: {{ .Values.mongodb.env.MONGO_INITDB_ROOT_USERNAME }}
-  MONGO_INITDB_ROOT_PASSWORD: {{ .Values.mongodb.env.MONGO_INITDB_ROOT_PASSWORD }}
   MONGO_INITDB_DATABASE: {{ .Values.mongodb.env.MONGO_INITDB_DATABASE }}
